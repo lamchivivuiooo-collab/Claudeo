@@ -146,7 +146,9 @@ async function send(){
       }
     }
     paint();
-  }catch(e){if(e.name!=="AbortError")out.innerHTML='<p style="color:#c0392b">Lỗi: '+esc(e.message)+"</p>"}
+  }catch(e){if(e.name!=="AbortError"){
+    const net=e instanceof TypeError; // lỗi mạng/CORS
+    out.innerHTML='<p style="color:#c0392b">Lỗi: '+esc(e.message)+"</p>"+(net?'<p style="color:var(--muted);font-size:14px">Không kết nối được tới máy chủ trung gian. Kiểm tra: (1) WORKER_URL trong index.html đã đúng link worker chưa, (2) ALLOWED_ORIGIN trong worker đã là link web này chưa, (3) đã bấm Deploy worker chưa.</p>':"")}}
   if(acc){msgs.push({role:"assistant",content:acc});fold()}
   else if(out.querySelector(".dots"))out.textContent="(không có phản hồi)";
   ctrl=null;$("send").textContent="↑";$("send").classList.remove("stop");upd();

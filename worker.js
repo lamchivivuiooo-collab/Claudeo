@@ -1,7 +1,7 @@
 // Cloudflare Worker v2: giấu API key + giới hạn chi phí + hỗ trợ tóm tắt hội thoại.
 // Secret cần có: OPENROUTER_KEY
 // Sửa ALLOWED_ORIGIN thành link GitHub Pages của bạn, vd: https://tenban.github.io
-const ALLOWED_ORIGIN = "https://TENBAN.github.io";
+const ALLOWED_ORIGIN = "https://lamchivivuiooo-collab.github.io";
 const MODEL = "openai/gpt-4o-mini";
 const MAX_TOKENS = 500;      // trả lời tối đa
 const SUM_TOKENS = 120;      // tóm tắt tối đa
@@ -33,6 +33,8 @@ const call = (env, body) => fetch("https://openrouter.ai/api/v1/chat/completions
 export default {
   async fetch(req, env) {
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
+    // Mở link worker bằng trình duyệt: thấy chữ "Worker OK" là worker đang chạy
+    if (req.method === "GET") return new Response("Worker OK" + (env.OPENROUTER_KEY ? " · key đã cài" : " · THIẾU secret OPENROUTER_KEY"), { headers: { "Content-Type": "text/plain; charset=utf-8" } });
     if (req.method !== "POST") return new Response("Method not allowed", { status: 405, headers: cors });
     if (req.headers.get("Origin") !== ALLOWED_ORIGIN) return new Response("Forbidden", { status: 403, headers: cors });
 
