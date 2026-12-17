@@ -1,16 +1,30 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#14181f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="World Domination">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" href="./icons/icon-192.png">
 <title>World Domination</title>
-<link rel="stylesheet" href="./css/main.css">
+  <link rel="stylesheet" crossorigin href="./assets/index-CjvKgOuV.css">
 </head>
 <body>
 <canvas id="c"></canvas>
-<div class="bar" id="top"><b>WORLD DOMINATION</b><span id="date"></span><span id="gold"></span><span id="gdp"></span>
-<button id="tp">☰</button><button id="mus">♪</button><button id="menu">⚙ Menu</button></div>
-<div id="panel"></div><div id="log"></div>
-<div class="bar" id="bot"><button data-s="0">⏸</button><button data-s="1">▶</button><button data-s="2">x2</button><button data-s="5">x5</button><button data-s="10">x10</button><button data-s="20">x20</button><span id="info" style="margin-left:auto"></span></div>
+<div id="top"><b class="logo">🌍 WORLD DOMINATION</b><span id="nat"></span><span id="date"></span><span id="gold"></span><span id="gdp"></span><span id="inc"></span><span id="spd"></span><span class="sp"></span><button id="bmenu" onclick="speed=0;menuUI()">⚙ Cài đặt</button></div>
+<nav id="rail"></nav>
+<div id="win" class="box h"><div class="bh2"><span id="wt"></span><span><button onclick="winPin()" id="wpin" title="Ghim">📌</button><button onclick="winMin()" title="Thu nhỏ">–</button><button onclick="closeP()" title="Đóng">✕</button></span></div><div class="bb" id="wb"></div></div>
+<div id="card" class="box h"><div class="bh2"><span id="ct"></span><span><button onclick="cardMin()" title="Thu gọn">–</button><button onclick="closeCard()" title="Đóng">✕</button></span></div><div class="bb" id="cb"></div></div>
+<div id="lay" class="box h"><div class="bh2"><span>Lớp bản đồ</span><button onclick="$('lay').classList.add('h')">✕</button></div><div class="bb" id="lb"></div></div>
+<div id="qa"><button onclick="searchUI()" title="Tìm quốc gia">🔍</button><button onclick="goSel()" title="Về quốc gia đang chọn">🎯</button><button onclick="zoomBtn(1.4)" title="Phóng to">＋</button><button onclick="zoomBtn(.7)" title="Thu nhỏ">－</button><button onclick="notifUI()" title="Thông báo">🔔<small id="nb"></small></button><button onclick="layUI()" title="Lớp bản đồ">🗺</button><button onclick="toggleFS()" title="Toàn màn hình">⛶</button></div>
+<div id="log"></div>
+<div id="bot"><button data-s="0">⏸</button><button data-s="1">▶</button><button data-s="2">x2</button><button data-s="5">x5</button><button data-s="10">x10</button><button data-s="20">x20</button><span id="bdate" style="margin:0 8px"></span><button onclick="notifUI()">📜 Nhật ký</button><button onclick="document.body.classList.add('bh')">▾</button></div>
+<button id="bshow" onclick="document.body.classList.remove('bh')">▴</button>
 <div id="modal"></div>
+<div id="rot"><div class="ph"></div><h2 style="color:#c9a04a;margin:6px">PLEASE ROTATE YOUR DEVICE</h2><div>Vui lòng xoay thiết bị sang chế độ ngang để có trải nghiệm tốt nhất.</div></div>
 <script src="./js/core.js"></script>
 <script src="./js/audio.js"></script>
 <script src="./js/mapdata.js"></script>
@@ -20,4 +34,5 @@
 <script src="./js/actions.js"></script>
 <script src="./js/ui.js"></script>
 <script src="./js/map.js"></script>
+<script src="./js/pwa.js"></script>
 </body></html>

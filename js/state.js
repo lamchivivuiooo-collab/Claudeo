@@ -7,4 +7,4 @@ const pw=a=>a.inf*1+a.tank*5+a.air*7+a.ship*9;
 const upkeep=i=>pw(S.c[i].army)*.04,income=i=>gdpOf(i)*S.c[i].tax*.06*(S.c[i].stab/70)-upkeep(i);
 const rk=(a,b)=>a+'_'+b,rel=(a,b)=>S.rel[rk(a,b)]||0,addRel=(a,b,v)=>{S.rel[rk(a,b)]=Math.max(-100,Math.min(100,rel(a,b)+v));S.rel[rk(b,a)]=S.rel[rk(a,b)]};
 const allied=(a,b)=>S.al[rk(a,b)],truce=(a,b)=>(S.truce[rk(a,b)]||0)>S.day;
-function log(t,w){S.logs.unshift(t);S.logs.length=Math.min(S.logs.length,60);const d=document.createElement('div');d.textContent=t;$('log').prepend(d);setTimeout(()=>d.remove(),6000);if(w)snd.warn()}
+function log(t,w){unread++;S.logs.unshift(t);S.logs.length=Math.min(S.logs.length,60);const d=document.createElement('div');d.textContent=t;$('log').prepend(d);setTimeout(()=>d.remove(),6000);if(w)snd.warn()}
