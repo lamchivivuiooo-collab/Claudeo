@@ -1,5 +1,0 @@
-// ---- audio
-let AC,vol={m:.3,s:.5},musicOn=false,mTimer;
-function beep(f=440,d=.12,t='square',v=1){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.value=.08*vol.s*v;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}
-const snd={sel:()=>beep(660,.08),ok:()=>{beep(520,.1);setTimeout(()=>beep(780,.15),90)},warn:()=>beep(180,.3,'sawtooth'),war:()=>{beep(120,.4,'sawtooth');beep(90,.5,'square')},win:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.25,'triangle'),i*120))};
-function music(){clearInterval(mTimer);if(!musicOn||!AC)return;const n=[110,131,147,165,147,131,98,110];let i=0;mTimer=setInterval(()=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=n[i++%8]*(i%16<8?1:1.5);g.gain.value=.12*vol.m;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+1.8);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+1.8)},1200)}
