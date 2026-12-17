@@ -3,37 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
 <title>AI Chat</title>
 <style>
 :root{--bg:#faf9f5;--panel:#f0eee6;--text:#1f1e1d;--muted:#73726c;--accent:#c15f3c;--border:#e3e0d5;--card:#fff;--user:#ece9de}
 @media(prefers-color-scheme:dark){:root{--bg:#262624;--panel:#1f1e1d;--text:#f0eee6;--muted:#9c9a92;--border:#3a3935;--card:#30302e;--user:#3a3935}}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:flex;overflow:hidden}
+body{background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;overflow:hidden}
 .serif{font-family:Georgia,"Times New Roman",serif}
-#side{width:270px;background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:12px;padding-top:max(12px,env(safe-area-inset-top));transition:transform .2s;z-index:20}
-#side h2{font-size:20px;margin:6px 8px 12px}
-.btn{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:10px;padding:9px 12px;font:inherit;cursor:pointer}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-#list{flex:1;overflow:auto;margin:10px 0}
-.item{padding:8px 10px;border-radius:8px;cursor:pointer;font-size:14px;display:flex;justify-content:space-between;gap:6px}
-.item:hover,.item.on{background:var(--border)}
-.item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.item b{color:var(--muted);font-weight:400}
-#main{flex:1;display:flex;flex-direction:column;min-width:0;height:100%}
-#top{display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top))}
-#top .t{flex:1;color:var(--muted);font-size:14px;text-align:center}
-#menu{display:none}
-#msgs{flex:1;overflow:auto;padding:10px 16px}
+#top{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top))}
+#top b{font-size:20px;font-weight:400}
+.btn{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:10px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer}
+#msgs{flex:1;overflow:auto;padding:6px 16px}
 .wrap{max-width:760px;margin:0 auto}
-.empty{text-align:center;margin-top:22vh}
+.empty{text-align:center;margin-top:20vh}
 .empty h1{font-size:34px;font-weight:400;margin:10px 0}
 .star{color:var(--accent);font-size:44px}
 .m{margin:18px 0}
-.m.u .b{background:var(--user);border-radius:16px;padding:9px 14px;display:inline-block;max-width:90%;white-space:pre-wrap;word-break:break-word}
 .m.u{text-align:right}
-.m.a .b{word-break:break-word}
+.m.u .b{background:var(--user);border-radius:16px;padding:9px 14px;display:inline-block;max-width:90%;white-space:pre-wrap;word-break:break-word;text-align:left}
+.b{word-break:break-word}
 .b p{margin:.5em 0}
 .b pre{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:12px;overflow:auto;font-size:13.5px;line-height:1.45;position:relative}
 .b code{font-family:ui-monospace,Menlo,monospace;font-size:.9em;background:var(--panel);padding:1px 5px;border-radius:5px}
@@ -46,147 +35,60 @@ body{background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMac
 #send{width:38px;height:38px;border-radius:10px;border:0;background:var(--accent);color:#fff;font-size:18px;cursor:pointer;flex:none}
 #send.stop{background:var(--muted)}
 #note{text-align:center;color:var(--muted);font-size:12px;margin-top:6px}
-#dlg{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
-#dlg.on{display:flex}
-#card{background:var(--bg);border-radius:16px;padding:20px;width:100%;max-width:440px;max-height:90vh;overflow:auto}
-#card label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
-#card input{width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);font:inherit}
-#card small{color:var(--muted);display:block;margin-top:4px;font-size:12px}
-.row{display:flex;gap:8px;margin-top:16px;justify-content:flex-end}
-@media(max-width:760px){
- #side{position:fixed;inset:0 auto 0 0;transform:translateX(-100%);box-shadow:4px 0 20px #0004}
- #side.on{transform:none}
- #menu{display:block}
-}
 </style>
 </head>
 <body>
-<aside id="side">
-  <h2 class="serif">AI Chat</h2>
-  <button class="btn primary" id="new">+ Cuộc trò chuyện mới</button>
-  <div id="list"></div>
-  <button class="btn" id="set">⚙ Cài đặt</button>
-</aside>
-<div id="main">
-  <div id="top">
-    <button class="btn" id="menu">☰</button>
-    <div class="t" id="mname"></div>
-    <div style="width:42px" class="desk"></div>
+<div id="top"><b class="serif">✺ AI Chat</b><button class="btn" id="new">Chat mới</button></div>
+<div id="msgs"><div class="wrap" id="wrap"></div></div>
+<div id="inbar">
+  <div id="box">
+    <textarea id="inp" rows="1" placeholder="Bạn muốn hỏi gì?"></textarea>
+    <button id="send">↑</button>
   </div>
-  <div id="msgs"><div class="wrap" id="wrap"></div></div>
-  <div id="inbar">
-    <div id="box">
-      <textarea id="inp" rows="1" placeholder="Bạn muốn hỏi gì?"></textarea>
-      <button id="send">↑</button>
-    </div>
-    <div id="note">Chat được lưu ngay trên máy bạn · AI có thể sai</div>
-  </div>
+  <div id="note">Chat không được lưu, tải lại trang là mất · AI có thể sai</div>
 </div>
-
-<div id="dlg"><div id="card">
-  <h3 class="serif" style="margin:0 0 4px;font-size:22px">Cài đặt</h3>
-  <label>OpenRouter API key</label>
-  <input id="s_key" type="password" placeholder="sk-or-v1-..." autocomplete="off">
-  <small>Key chỉ lưu trong trình duyệt của bạn (localStorage), không gửi đi đâu ngoài OpenRouter.</small>
-  <label>Model</label>
-  <input id="s_model" list="models" placeholder="vd: openai/gpt-4o-mini">
-  <datalist id="models">
-    <option value="openai/gpt-4o-mini">
-    <option value="google/gemini-2.0-flash-001">
-    <option value="deepseek/deepseek-chat">
-    <option value="meta-llama/llama-3.3-70b-instruct">
-    <option value="anthropic/claude-3.5-haiku">
-  </datalist>
-  <small>Chọn model rẻ để tiết kiệm. Có thể gõ bất kỳ model nào trên openrouter.ai/models</small>
-  <label>Số token trả lời tối đa (max_tokens)</label>
-  <input id="s_max" type="number" min="50" max="4000">
-  <small>Càng thấp càng rẻ. Gợi ý: 500–800.</small>
-  <label>Số tin nhắn cũ gửi kèm làm ngữ cảnh</label>
-  <input id="s_hist" type="number" min="0" max="30">
-  <small>Càng ít càng rẻ. Gợi ý: 6.</small>
-  <label>Chỉ dẫn hệ thống (ngắn thôi)</label>
-  <input id="s_sys">
-  <div class="row">
-    <button class="btn" id="s_clear">Xóa mọi chat</button>
-    <button class="btn" id="s_close">Đóng</button>
-    <button class="btn primary" id="s_save">Lưu</button>
-  </div>
-</div></div>
-
 <script>
-const $=id=>document.getElementById(id);
-const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
-const DEF={key:"",model:"openai/gpt-4o-mini",max:600,hist:6,sys:"Trả lời ngắn gọn, đúng trọng tâm, bằng ngôn ngữ của người dùng."};
-let cfg={...DEF,...(LS("cfg")||{})};
-let chats=LS("chats")||[];
-let cur=null, ctrl=null;
+// === ĐỔI DÒNG NÀY thành link Cloudflare Worker của bạn ===
+const WORKER_URL = "https://TEN-WORKER.TENBAN.workers.dev";
 
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const save=()=>LS("chats",chats);
+const $=id=>document.getElementById(id);
 const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+let msgs=[], ctrl=null;
 
 function md(src){
   const blocks=[];
   src=src.replace(/```(\w*)\n?([\s\S]*?)(```|$)/g,(_,l,c)=>{blocks.push(c.replace(/\n$/,""));return "\u0000"+(blocks.length-1)+"\u0000"});
   let h=esc(src);
-  h=h.replace(/`([^`\n]+)`/g,"<code>$1</code>")
-     .replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>")
-     .replace(/(^|[^*])\*([^*\n]+)\*/g,"$1<i>$2</i>")
-     .replace(/^#{1,6}\s+(.+)$/gm,"<p><b>$1</b></p>");
+  h=h.replace(/`([^`\n]+)`/g,"<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>")
+     .replace(/(^|[^*])\*([^*\n]+)\*/g,"$1<i>$2</i>").replace(/^#{1,6}\s+(.+)$/gm,"<p><b>$1</b></p>");
   h=h.replace(/(^|\n)((?:[-*] .+(?:\n|$))+)/g,(_,a,l)=>a+"<ul>"+l.trim().split("\n").map(x=>"<li>"+x.slice(2)+"</li>").join("")+"</ul>");
   h=h.replace(/(^|\n)((?:\d+\. .+(?:\n|$))+)/g,(_,a,l)=>a+"<ol>"+l.trim().split("\n").map(x=>"<li>"+x.replace(/^\d+\. /,"")+"</li>").join("")+"</ol>");
   h=h.split(/\n{2,}/).map(p=>/^<(ul|ol|p)/.test(p.trim())?p:"<p>"+p.replace(/\n/g,"<br>")+"</p>").join("");
   return h.replace(/\u0000(\d+)\u0000/g,(_,i)=>'<pre><button class="btn cp" onclick="cp(this)">Copy</button><code>'+esc(blocks[i])+"</code></pre>");
 }
 function cp(b){navigator.clipboard.writeText(b.nextSibling.textContent);b.textContent="Đã copy";setTimeout(()=>b.textContent="Copy",1200)}
-
-function renderList(){
-  $("list").innerHTML="";
-  chats.forEach(c=>{
-    const d=document.createElement("div");d.className="item"+(c.id===cur?" on":"");
-    d.innerHTML="<span></span><b title='Xóa'>✕</b>";
-    d.firstChild.textContent=c.title;
-    d.onclick=e=>{if(e.target.tagName==="B"){if(confirm("Xóa cuộc trò chuyện này?")){chats=chats.filter(x=>x.id!==c.id);if(cur===c.id)cur=null;save();renderList();renderChat()}}else{cur=c.id;renderList();renderChat();$("side").classList.remove("on")}};
-    $("list").appendChild(d);
-  });
-}
-function renderChat(){
-  const w=$("wrap");w.innerHTML="";
-  const c=chats.find(x=>x.id===cur);
-  $("mname").textContent=cfg.model;
-  if(!c||!c.msgs.length){w.innerHTML='<div class="empty"><div class="star">✺</div><h1 class="serif">Hôm nay bạn cần gì?</h1></div>';return}
-  c.msgs.forEach(m=>addMsg(m.role,m.content));
-  scrollEnd();
-}
+function empty(){$("wrap").innerHTML='<div class="empty"><div class="star">✺</div><h1 class="serif">Hôm nay bạn cần gì?</h1></div>'}
 function addMsg(role,text){
   const d=document.createElement("div");d.className="m "+(role==="user"?"u":"a");
   const b=document.createElement("div");b.className="b";
   if(role==="user")b.textContent=text;else b.innerHTML=md(text);
   d.appendChild(b);$("wrap").appendChild(d);return b;
 }
-function scrollEnd(){const m=$("msgs");m.scrollTop=m.scrollHeight}
+const scrollEnd=()=>{$("msgs").scrollTop=$("msgs").scrollHeight};
+function autoH(){const i=$("inp");i.style.height="auto";i.style.height=Math.min(i.scrollHeight,180)+"px"}
 
 async function send(){
   if(ctrl){ctrl.abort();return}
   const text=$("inp").value.trim();if(!text)return;
-  if(!cfg.key){openSet();return}
-  let c=chats.find(x=>x.id===cur);
-  if(!c){c={id:uid(),title:text.slice(0,40),msgs:[]};chats.unshift(c);cur=c.id}
-  if(!c.msgs.length)$("wrap").innerHTML="";
-  c.msgs.push({role:"user",content:text});
-  $("inp").value="";autoH();
-  addMsg("user",text);
-  const out=addMsg("assistant","…");scrollEnd();renderList();
-  // tiết kiệm: chỉ gửi N tin nhắn gần nhất
-  const ctx=c.msgs.slice(-(cfg.hist+1));
-  const body={model:cfg.model,stream:true,max_tokens:+cfg.max,
-    messages:[...(cfg.sys?[{role:"system",content:cfg.sys}]:[]),...ctx]};
+  if(!msgs.length)$("wrap").innerHTML="";
+  msgs.push({role:"user",content:text});
+  $("inp").value="";autoH();addMsg("user",text);
+  const out=addMsg("assistant","…");scrollEnd();
   ctrl=new AbortController();$("send").textContent="■";$("send").classList.add("stop");
   let acc="";
   try{
-    const r=await fetch("https://openrouter.ai/api/v1/chat/completions",{method:"POST",signal:ctrl.signal,
-      headers:{"Authorization":"Bearer "+cfg.key,"Content-Type":"application/json","X-Title":"AI Chat"},body:JSON.stringify(body)});
-    if(!r.ok){let e="";try{e=(await r.json()).error.message}catch(_){}throw new Error(r.status+" "+e)}
+    const r=await fetch(WORKER_URL,{method:"POST",signal:ctrl.signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:msgs.slice(-6)})});
+    if(!r.ok)throw new Error("Máy chủ trả lỗi "+r.status);
     const rd=r.body.getReader(),dec=new TextDecoder();let buf="";
     while(true){
       const {done,value}=await rd.read();if(done)break;
@@ -194,31 +96,19 @@ async function send(){
       const lines=buf.split("\n");buf=lines.pop();
       for(const l of lines){
         if(!l.startsWith("data: "))continue;const d=l.slice(6).trim();if(d==="[DONE]")continue;
-        try{const j=JSON.parse(d);const t=j.choices?.[0]?.delta?.content;if(t){acc+=t;out.innerHTML=md(acc);scrollEnd()}}catch(_){}
+        try{const t=JSON.parse(d).choices?.[0]?.delta?.content;if(t){acc+=t;out.innerHTML=md(acc);scrollEnd()}}catch(_){}
       }
     }
-  }catch(e){
-    if(e.name!=="AbortError"){out.innerHTML='<p style="color:#c0392b">Lỗi: '+esc(e.message)+"</p>"}
-  }
-  if(acc)c.msgs.push({role:"assistant",content:acc});
+  }catch(e){if(e.name!=="AbortError")out.innerHTML='<p style="color:#c0392b">Lỗi: '+esc(e.message)+"</p>"}
+  if(acc)msgs.push({role:"assistant",content:acc});
   else if(out.textContent==="…")out.textContent="(không có phản hồi)";
-  save();ctrl=null;$("send").textContent="↑";$("send").classList.remove("stop");
+  ctrl=null;$("send").textContent="↑";$("send").classList.remove("stop");
 }
-
-function autoH(){const i=$("inp");i.style.height="auto";i.style.height=Math.min(i.scrollHeight,180)+"px"}
-function openSet(){$("s_key").value=cfg.key;$("s_model").value=cfg.model;$("s_max").value=cfg.max;$("s_hist").value=cfg.hist;$("s_sys").value=cfg.sys;$("dlg").classList.add("on")}
-
 $("send").onclick=send;
 $("inp").oninput=autoH;
 $("inp").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!/iPhone|iPad|Android/i.test(navigator.userAgent)){e.preventDefault();send()}};
-$("new").onclick=()=>{cur=null;renderList();renderChat();$("side").classList.remove("on")};
-$("menu").onclick=()=>$("side").classList.toggle("on");
-$("set").onclick=openSet;
-$("s_close").onclick=()=>$("dlg").classList.remove("on");
-$("s_save").onclick=()=>{cfg={key:$("s_key").value.trim(),model:$("s_model").value.trim()||DEF.model,max:Math.max(50,+$("s_max").value||DEF.max),hist:Math.max(0,+$("s_hist").value||0),sys:$("s_sys").value.trim()};LS("cfg",cfg);$("dlg").classList.remove("on");$("mname").textContent=cfg.model};
-$("s_clear").onclick=()=>{if(confirm("Xóa toàn bộ lịch sử chat?")){chats=[];cur=null;save();renderList();renderChat()}};
-renderList();renderChat();
-if(!cfg.key)setTimeout(openSet,400);
+$("new").onclick=()=>{if(ctrl)ctrl.abort();msgs=[];empty()};
+empty();
 </script>
 </body>
 </html>
